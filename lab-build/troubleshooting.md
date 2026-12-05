@@ -121,5 +121,13 @@ Two causes:
 
 Also worth knowing: OPNsense "pass" logs reach Wazuh but are level 0, so they don't become alerts. Blocked traffic does.
 
+## SIEM-01: chronyd wouldn't restart, and the clock was 4.7 hours off
+
+After adding the firewall as the time server, `systemctl restart chronyd` failed. The journal pointed at a stale link, `/run/chrony.d/ntp-pool.sources`, left by the appliance image. `sudo rm -f` on that file let chronyd start, and `sudo chronyc makestep` corrected the clock at once. The log said the clock was wrong by 16921 seconds (about 4.7 hours), so every SIEM timestamp before this was off. That's why time sync is one of the first things to check in an investigation.
+
+## WIN11-01: w32tm "no time data was available"
+
+Windows contacts a manually listed NTP server in "symmetric" mode by default, and the firewall's NTP service ignores that. Fix: add the client flag, `/manualpeerlist:"10.10.10.1,0x8"`, then `Restart-Service w32time`. The first `/resync` right after the restart can still fail because the service hasn't polled yet. `Start-Sleep 30; w32tm /resync` worked.
+
 ---
-← [Move Kali to the attacker network (step 16)](11-kali-to-atk.md) · [Build log index](README.md)
+← [Time sync and Part 1 wrap-up (steps 17–19)](12-time-sync-and-wrap-up.md) · [Build log index](README.md)

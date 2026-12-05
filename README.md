@@ -2,7 +2,7 @@
 
 I'm building a segmented security operations (SOC) lab on my own hardware. It's how I'm preparing for the CompTIA CySA+ CS0-004 exam, and how I practice an analyst's day-to-day work: collecting logs, watching network traffic, creating attack activity and then investigating it.
 
-**Status:** The core lab is built and verified end to end: an Nmap scan from the attacker network is caught by the network sensor and shows up as an alert in the SIEM. The Domain 1 labs come next.
+**Status:** Part 1 (the lab build) is complete. The lab is verified end to end: an Nmap scan from the attacker network is caught by the network sensor and shows up as an alert in the SIEM, every clock syncs to the firewall, and each VM has a clean baseline snapshot. The Domain 1 labs come next.
 
 ## Highlights
 - Built four virtual networks (WAN, LAN, attacker and OT) and an OPNsense firewall that controls what can cross between them.
@@ -19,7 +19,7 @@ I'm building a segmented security operations (SOC) lab on my own hardware. It's 
 | FW-01 | OPNsense 26.7 firewall, router and DHCP | WAN / LAN / ATK / OT | 192.168.122.x (DHCP) / 10.10.10.1 / 10.10.99.1 / 10.10.30.1 |
 | SIEM-01 | Wazuh SIEM (Amazon Linux 2023) | LAN | 10.10.10.10 |
 | SENSOR-01 | Ubuntu Server with Suricata, Zeek and a Wazuh agent | LAN | 10.10.10.20 for management, plus a second card that only listens |
-| UBU-SRV-01 | Ubuntu Server target with a Wazuh agent and auditd | LAN | 10.10.10.50 |
+| UBU-SRV-01 | Ubuntu Server target with a Wazuh agent, auditd, Apache and Docker | LAN | 10.10.10.50 |
 | WIN11-01 | Windows 11 Enterprise with Sysmon and a Wazuh agent; also my admin browser | LAN | DHCP, 10.10.10.100–200 |
 | KALI-01 | Kali Linux attacker | ATK | DHCP, 10.10.99.100–200 |
 | *Planned* | DC-01 on Windows Server 2025 (10.10.10.5), Metasploitable (10.10.10.66), OT simulator (10.10.30.20) | | |
@@ -38,7 +38,7 @@ The host desktop has no IP address on the lab networks, so nothing in the lab ca
 
 ## Write-ups
 - [Lab build log](lab-build/README.md): every build step with the commands I ran and the problems I hit.
-  - [Host setup](lab-build/01-host-setup.md) · [Lab networks](lab-build/02-lab-networks.md) · [ISO downloads](lab-build/03-iso-downloads.md) · [OPNsense install](lab-build/04-opnsense-install.md) · [Wazuh SIEM](lab-build/05-wazuh-siem.md) · [Kali](lab-build/06-kali.md) · [OPNsense GUI and syslog](lab-build/07-opnsense-gui-and-syslog.md) · [Network sensor](lab-build/08-network-sensor.md) · [Linux server](lab-build/09-Ubuntu.md) · [Windows endpoint](lab-build/10-WIN11-01.md) · [Kali to ATK and end-to-end test](lab-build/11-kali-to-atk.md) · [Troubleshooting](lab-build/troubleshooting.md)
+  - [Host setup](lab-build/01-host-setup.md) · [Lab networks](lab-build/02-lab-networks.md) · [ISO downloads](lab-build/03-iso-downloads.md) · [OPNsense install](lab-build/04-opnsense-install.md) · [Wazuh SIEM](lab-build/05-wazuh-siem.md) · [Kali](lab-build/06-kali.md) · [OPNsense GUI and syslog](lab-build/07-opnsense-gui-and-syslog.md) · [Network sensor](lab-build/08-network-sensor.md) · [Linux server](lab-build/09-Ubuntu.md) · [Windows endpoint](lab-build/10-WIN11-01.md) · [Kali to ATK and end-to-end test](lab-build/11-kali-to-atk.md) · [Time sync and wrap-up](lab-build/12-time-sync-and-wrap-up.md) · [Troubleshooting](lab-build/troubleshooting.md)
 
 ## Repo layout
 ```
@@ -56,6 +56,7 @@ labs/              (coming) the hands-on labs, one folder per exam domain (domai
 - [x] Network sensor, Suricata and Zeek
 - [x] Windows and Linux endpoints with Wazuh agents
 - [x] Kali on the attacker network, end-to-end detection verified
+- [x] Time sync (NTP from the firewall), baseline snapshots: **Part 1 complete**
 - [ ] Domain 1 labs
 - [ ] Domains 2–4 labs
 - [ ] Exam passed

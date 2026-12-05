@@ -39,4 +39,4 @@ virsh snapshot-create-as KALI-01 on-atk "Moved to lab-atk"
 > The ATK pass rule currently lets Kali reach *everything*, including SSH on the SIEM. Tightening it is my first Domain 1 lab.
 
 ---
-← [WIN11-01 Windows endpoint (step 15)](10-WIN11-01.md) · [Build log index](README.md) · [Troubleshooting](troubleshooting.md) →
+← [WIN11-01 Windows endpoint (step 15)](10-WIN11-01.md) · [Build log index](README.md) · [Time sync and Part 1 wrap-up (steps 17–19)](12-time-sync-and-wrap-up.md) →
