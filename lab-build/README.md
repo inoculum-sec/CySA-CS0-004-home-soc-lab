@@ -22,5 +22,6 @@ The steps are numbered in the order I built them, and each page picks up where t
 9. [UBU-SRV-01 Linux server (step 14)](09-Ubuntu.md)
 10. [WIN11-01 Windows endpoint with Sysmon (step 15)](10-WIN11-01.md)
 11. [Move Kali to the attacker network and test end to end (step 16)](11-kali-to-atk.md)
+12. [Time sync, UBU-SRV-01 extras, verify and baseline snapshots (steps 17–19)](12-time-sync-and-wrap-up.md)
 
 Problems I hit along the way, and how I fixed them: [Troubleshooting](troubleshooting.md)
