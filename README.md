@@ -2,7 +2,7 @@
 
 I'm building a segmented security operations (SOC) lab on my own hardware. It's how I'm preparing for the CompTIA CySA+ CS0-004 exam, and how I practice an analyst's day-to-day work: collecting logs, watching network traffic, creating attack activity and then investigating it.
 
-**Status:** Part 1 (the lab build) is complete. The lab is verified end to end: an Nmap scan from the attacker network is caught by the network sensor and shows up as an alert in the SIEM, every clock syncs to the firewall, and each VM has a clean baseline snapshot. The Domain 1 labs come next.
+**Status:** Part 1 (the lab build) is complete. The lab is verified end to end: an Nmap scan from the attacker network is caught by the network sensor and shows up as an alert in the SIEM, every clock syncs to the firewall, and each VM has a clean baseline snapshot. Part 2, the [Domain 1 labs](labs/domain-1/README.md), is underway.
 
 ## Highlights
 - Built four virtual networks (WAN, LAN, attacker and OT) and an OPNsense firewall that controls what can cross between them.
@@ -39,12 +39,13 @@ The host desktop has no IP address on the lab networks, so nothing in the lab ca
 ## Write-ups
 - [Lab build log](lab-build/README.md): every build step with the commands I ran and the problems I hit.
   - [Host setup](lab-build/01-host-setup.md) · [Lab networks](lab-build/02-lab-networks.md) · [ISO downloads](lab-build/03-iso-downloads.md) · [OPNsense install](lab-build/04-opnsense-install.md) · [Wazuh SIEM](lab-build/05-wazuh-siem.md) · [Kali](lab-build/06-kali.md) · [OPNsense GUI and syslog](lab-build/07-opnsense-gui-and-syslog.md) · [Network sensor](lab-build/08-network-sensor.md) · [Linux server](lab-build/09-Ubuntu.md) · [Windows endpoint](lab-build/10-WIN11-01.md) · [Kali to ATK and end-to-end test](lab-build/11-kali-to-atk.md) · [Time sync and wrap-up](lab-build/12-time-sync-and-wrap-up.md) · [Troubleshooting](lab-build/troubleshooting.md)
+- [Domain 1 labs](labs/domain-1/README.md): Part 2, the hands-on labs mapped to the Domain 1 objectives, each written up as what I did, what I found and what it maps to.
 
 ## Repo layout
 ```
 README.md          this page
 lab-build/         building the lab itself, one page per stage, plus troubleshooting
-labs/              (coming) the hands-on labs, one folder per exam domain (domain-1/, domain-2/, ...)
+labs/              the hands-on labs, one folder per exam domain (domain-1/ so far)
 ```
 
 ## Progress
@@ -57,7 +58,7 @@ labs/              (coming) the hands-on labs, one folder per exam domain (domai
 - [x] Windows and Linux endpoints with Wazuh agents
 - [x] Kali on the attacker network, end-to-end detection verified
 - [x] Time sync (NTP from the firewall), baseline snapshots: **Part 1 complete**
-- [ ] Domain 1 labs
+- [ ] [Domain 1 labs](labs/domain-1/README.md) (Part 2, in progress)
 - [ ] Domains 2–4 labs
 - [ ] Exam passed
 
