@@ -1,34 +1,36 @@
 # Part 2: Domain 1 labs (Security Operations)
 
-Part 1 was building the lab. Part 2 is using it. Each lab here takes one piece of the CS0-004 Domain 1 objectives, creates the activity in my lab, and then investigates it the way an analyst would.
+Part 1 was all about building the lab. Now it's time to actually use it.
 
-Domain 1 is 34% of the exam and where most of the performance-based questions (PBQs) come from: reading logs, packets, commands and email headers, then naming what you see. Objectives 1.2 and 1.3 are "given a scenario" objectives, so those labs go deeper. 1.1, 1.4, 1.5 and 1.6 are mostly "explain" or "summarize", so those labs are shorter and focus on making the concepts concrete.
+For each lab I pick a piece of the Domain 1 objectives, make it happen in my lab, and then go find the evidence like I would on the job. Reading about a port scan is one thing. Running one and then tracking it down in the firewall logs, the IDS and the SIEM is how it really sticks.
 
-## How each lab is written up
+I'm starting with Domain 1 because it's the biggest chunk of the exam (34%), and it's where most of the hands-on PBQs come from: look at some logs, packets, commands or email headers, and figure out what's going on. Objectives 1.2 and 1.3 are the "given a scenario" ones, so I'm spending the most time there. The rest are more "explain it" topics, so those labs are shorter and mostly about seeing the concept for myself.
 
-Every lab page follows the same layout:
+## How I write up each lab
 
-1. **Objective:** the exam bullet(s) it covers.
-2. **What I did:** the setup or attack, with the commands and which machine they ran on.
-3. **What I found:** the logs, alerts and packets that showed it, with screenshots.
-4. **Mapping:** the CySA+ objective and the MITRE ATT&CK technique, where one fits.
-5. **Lessons learned:** what I'd look for next time, and what I'd tune or fix.
+I keep every write-up in the same shape so they're easy to follow:
+
+1. **Objective:** what part of the exam this covers.
+2. **What I did:** the setup or attack, the commands I ran, and which machine I ran them on.
+3. **What I found:** the logs, alerts and packets that gave it away, with screenshots.
+4. **Mapping:** the CySA+ objective, plus the MITRE ATT&CK technique when there is one.
+5. **Lessons learned:** what I'd look for next time, and anything I'd tune or fix.
 
 ## Ground rules
 
-- Every lab starts from the `clean-baseline` snapshots taken at the end of Part 1, and I roll back when I'm done.
-- Attacks only come from KALI-01 on the attacker network (ATK), so they cross the firewall and the sensor like a real outside attacker would.
-- Everything stays inside the lab. Nothing targets real systems.
+- I start every lab from the `clean-baseline` snapshots I took at the end of Part 1, and roll back when I'm done. That way one lab's mess never leaks into the next.
+- Attacks only come from Kali on the attacker network. That forces them through the firewall and past the sensor, the same way a real outside attacker would come in.
+- Everything stays inside my lab. Nothing here touches real systems.
 
 ## Lab index
 
-The labs are numbered in the order I do them. **Needs** lists anything beyond the Part 1 core lab.
+Here's the full list, in the order I'm working through them. The **Needs** column flags anything I still have to add to the lab first.
 
 ### Lab 0: Before the Domain 1 labs
 
 | Lab | Topic | Needs | Status |
 | --- | --- | --- | --- |
-| 0 | Tighten the ATK firewall rule: Kali can currently reach everything, including SSH on the SIEM | | ☐ |
+| 0 | Tighten the ATK firewall rule. Right now Kali can reach everything, even SSH on my SIEM, so that gets fixed first | | ☐ |
 
 <details>
 <summary><b>1.1 System and network architecture concepts</b> (8 labs)</summary>
@@ -118,6 +120,8 @@ The labs are numbered in the order I do them. **Needs** lists anything beyond th
 </details>
 
 ## Objective coverage
+
+A quick view of which labs cover which objective:
 
 | Objective | Exam verb | Labs |
 | --- | --- | --- |
