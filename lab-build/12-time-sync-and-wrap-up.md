@@ -86,7 +86,7 @@ for vm in FW-01 SIEM-01 SENSOR-01 UBU-SRV-01 KALI-01 WIN11-01
 end
 ```
 
-**Part 1 is done.** Next up are the Domain 1 labs, starting with tightening the ATK firewall rules.
+**Part 1 is done.** Next up are the [Domain 1 labs](../labs/domain-1/README.md), starting with tightening the ATK firewall rules.
 
 ---
-← [Move Kali to the attacker network (step 16)](11-kali-to-atk.md) · [Build log index](README.md) · [Troubleshooting](troubleshooting.md) →
+← [Move Kali to the attacker network (step 16)](11-kali-to-atk.md) · [Build log index](README.md) · [Part 2: Domain 1 labs](../labs/domain-1/README.md) →
