@@ -1,28 +1,28 @@
 # Part 2: Domain 1 labs (Security Operations)
 
-Part 1 was building the lab. Part 2 is using it. Each lab here takes one piece of the CS0-004 Domain 1 objectives, creates the activity in my lab, and then investigates it the way an analyst would.
+Part 1 was building the lab. Part 2 is where I actually use it. For each lab I take one piece of the Domain 1 objectives, make it happen in my lab, and then work it like an analyst would: find it in the firewall logs, the sensor and the SIEM, and figure out what happened.
 
-Domain 1 is 34% of the exam and where most of the performance-based questions (PBQs) come from: reading logs, packets, commands and email headers, then naming what you see. Objectives 1.2 and 1.3 are "given a scenario" objectives, so those labs go deeper. 1.1, 1.4, 1.5 and 1.6 are mostly "explain" or "summarize", so those labs are shorter and focus on making the concepts concrete.
+I'm starting with Domain 1 because it's the biggest part of the exam at 34%, and it's where I expect most of the performance-based questions (PBQs): reading logs, packets, commands and email headers and saying what's going on. Objectives 1.2 and 1.3 are "given a scenario", so I go deeper on those. 1.1, 1.4, 1.5 and 1.6 are mostly "explain" or "summarize", so those labs are shorter and are about seeing the concept for myself instead of just reading about it.
 
-## How each lab is written up
+## How I write up each lab
 
-Every lab page follows the same layout:
+Every lab page has the same layout so they're easy to compare:
 
 1. **Objective:** the exam bullet(s) it covers.
-2. **What I did:** the setup or attack, with the commands and which machine they ran on.
+2. **What I did:** the setup or attack, the commands, and which machine I ran them on.
 3. **What I found:** the logs, alerts and packets that showed it, with screenshots.
-4. **Mapping:** the CySA+ objective and the MITRE ATT&CK technique, where one fits.
+4. **Mapping:** the CySA+ objective, and the MITRE ATT&CK technique where one fits.
 5. **Lessons learned:** what I'd look for next time, and what I'd tune or fix.
 
 ## Ground rules
 
-- Every lab starts from the `clean-baseline` snapshots taken at the end of Part 1, and I roll back when I'm done.
-- Attacks only come from KALI-01 on the attacker network (ATK), so they cross the firewall and the sensor like a real outside attacker would.
-- Everything stays inside the lab. Nothing targets real systems.
+- Every lab starts from the `clean-baseline` snapshots I took at the end of Part 1, and I roll back when I'm done, so one lab never carries over into the next.
+- Attacks only come from KALI-01 on the attacker network (ATK). That way they have to cross the firewall and the sensor, the same as a real outside attacker.
+- Everything stays inside my lab. Nothing here targets real systems.
 
 ## Lab index
 
-The labs are numbered in the order I do them. **Needs** lists anything beyond the Part 1 core lab.
+The labs are numbered in the order I'm working through them. **Needs** lists anything I have to add beyond the Part 1 core lab first.
 
 ### Lab 0: Before the Domain 1 labs
 
