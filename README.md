@@ -12,7 +12,7 @@ I'm building a segmented security operations (SOC) lab on my own hardware. It's 
 - Fixed real problems along the way and wrote them up, including the host firewall blocking DHCP, firewall rule order, a misplaced config block that silently stopped the SIEM, an IDS that treated the attacker as an insider, and a DHCP pool overlapping static IPs. See [Troubleshooting](lab-build/troubleshooting.md).
 
 ## Architecture
-<img width="1912" height="1514" alt="Lab network diagram: OPNsense routing lab-lan, lab-atk and lab-ot" src="https://github.com/user-attachments/assets/3ad40df5-cb5b-4499-8115-2aef0571c858" />
+<img width="2497" height="1570" alt="image" src="https://github.com/user-attachments/assets/229f00d7-16de-4744-807c-eb1e3248b90d" />
 
 | Host | Role | Network | IP address |
 | --- | --- | --- | --- |
