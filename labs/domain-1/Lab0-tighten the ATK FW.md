@@ -31,7 +31,7 @@ Did this and now the renew generated the IP we entered on WIN11.
 
 ### Firewall Aliases
 This is where i can create a named list for firewall rules.
-Creating one labed RFC1989 for all private IP ranges
+Creating one labed RFC1918 for all private IP ranges
 <img width="1583" height="821" alt="image" src="https://github.com/user-attachments/assets/a77302a5-f31b-472e-88b0-e23a02c59521" />
 
 Now a second list for machines Kali can attack settings it to the ubu machine & WIN11 IP's

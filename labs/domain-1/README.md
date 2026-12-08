@@ -28,7 +28,7 @@ The labs are numbered in the order I'm working through them. **Needs** lists any
 
 | Lab | Topic | Needs | Status |
 | --- | --- | --- | --- |
-| 0 | Tighten the ATK firewall rule: Kali can currently reach everything, including SSH on the SIEM | | ☐ |
+| [0](Lab0-tighten%20the%20ATK%20FW.md) | Tighten the ATK firewall rule: Kali could reach everything, including SSH on the SIEM and my home LAN | | ☑ |
 
 <details>
 <summary><b>1.1 System and network architecture concepts</b> (8 labs)</summary>

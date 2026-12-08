@@ -20,7 +20,7 @@ I'm building a segmented security operations (SOC) lab on my own hardware. It's 
 | SIEM-01 | Wazuh SIEM (Amazon Linux 2023) | LAN | 10.10.10.10 |
 | SENSOR-01 | Ubuntu Server with Suricata, Zeek and a Wazuh agent | LAN | 10.10.10.20 for management, plus a second card that only listens |
 | UBU-SRV-01 | Ubuntu Server target with a Wazuh agent, auditd, Apache and Docker | LAN | 10.10.10.50 |
-| WIN11-01 | Windows 11 Enterprise with Sysmon and a Wazuh agent; also my admin browser | LAN | DHCP, 10.10.10.100–200 |
+| WIN11-01 | Windows 11 Enterprise with Sysmon and a Wazuh agent; also my admin browser | LAN | 10.10.10.60 (DHCP reservation) |
 | KALI-01 | Kali Linux attacker | ATK | DHCP, 10.10.99.100–200 |
 | *Planned* | DC-01 on Windows Server 2025 (10.10.10.5), Metasploitable (10.10.10.66), OT simulator (10.10.30.20) | | |
 
