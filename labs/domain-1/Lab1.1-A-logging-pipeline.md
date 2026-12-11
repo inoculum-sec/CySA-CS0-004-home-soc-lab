@@ -47,7 +47,7 @@ On UBU-SRV-01:
 grep -v '^#' /etc/rsyslog.d/50-default.conf | grep -v '^$'
 grep -E '^#?(Storage|SystemMaxUse)=' /etc/systemd/journald.conf
 ```
-<img alt="UBU-SRV-01 rsyslog rules and journald settings" src="img/lab1.1-A/02-ubu-rsyslog-journald.png" />
+> 📷 Screenshot: UBU-SRV-01 rsyslog rules and journald settings
 
 * `auth,authpriv.*  /var/log/auth.log`: all auth messages go to `auth.log`. No `-` in front of the path, so every line is written to disk right away. The `-` on the other files means buffered writes, which are faster but can lose the last lines in a crash.
 * `*.*;auth,authpriv.none  /var/log/syslog`: everything except auth goes to `syslog`, so login details stay out of the general log.
@@ -56,14 +56,14 @@ grep -E '^#?(Storage|SystemMaxUse)=' /etc/systemd/journald.conf
 
 I accidentally ran the same commands on SIEM-01 first, which turned out to be useful:
 
-<img alt="SIEM-01 has no rsyslog, journald defaults" src="img/lab1.1-A/02-siem01-no-rsyslog-journald.png" />
+> 📷 Screenshot: SIEM-01 has no rsyslog, journald defaults
 
 * Amazon Linux 2023 doesn't install rsyslog at all. Logs only go to journald, so there's no `/var/log/auth.log`.
 * `Storage=auto` means the journal is only kept on disk if `/var/log/journal` exists. Otherwise it's in RAM and lost on reboot.
 
 On WIN11-01, Event Viewer → Windows Logs → Security → Properties (`wevtutil gl Security` shows the same settings):
 
-<img alt="WIN11-01 Security log is 20 MB and overwrites as needed" src="img/lab1.1-A/02-win11-security-log-size.png" />
+> 📷 Screenshot: WIN11-01 Security log is 20 MB and overwrites as needed
 
 20 MB max, overwrite oldest events as needed (the default). An attacker can generate enough noise to roll the log over and push out the early evidence, and nothing looks like tampering. Shipping logs to the SIEM as they happen is the defense.
 
@@ -71,7 +71,7 @@ On WIN11-01, Event Viewer → Windows Logs → Security → Properties (`wevtuti
 
 Wazuh only accepts syslog from IPs in `<allowed-ips>`, which only had FW-01:
 
-<img alt="Wazuh syslog remote block before the change" src="img/lab1.1-A/03-siem-syslog-allowed-ips.png" />
+> 📷 Screenshot: Wazuh syslog remote block before the change
 
 On SIEM-01, I added UBU-SRV-01 under the existing line and restarted the manager:
 ```bash
@@ -92,7 +92,7 @@ Then the test:
 ```bash
 logger -t sshd -p auth.info "Failed password for invalid user lab11a-dual from 10.10.10.99 port 4444 ssh2"
 ```
-<img alt="Two alerts for one event: one from the ubu-srv-01 agent, one from wazuh-server via syslog" src="img/lab1.1-A/03-dual-alerts-agent-vs-syslog.png" />
+> 📷 Screenshot: Two alerts for one event: one from the ubu-srv-01 agent, one from wazuh-server via syslog
 
 One event, two alerts: one from the `ubu-srv-01` agent (location `/var/log/auth.log`) and one from `wazuh-server` itself (location `10.10.10.50`, the syslog copy).
 
@@ -125,7 +125,7 @@ The alert in Wazuh (syslog copy), trimmed:
 
 Fixing it took two tries. Running start, makestep and tracking back to back did nothing, because chrony hadn't heard from FW-01 yet, so there was nothing to step to:
 
-<img alt="chronyc tracking right after start: not synchronised" src="img/lab1.1-A/04-chrony-not-synced.png" />
+> 📷 Screenshot: chronyc tracking right after start: not synchronised
 
 ```bash
 sudo chronyc burst 4/4
@@ -137,7 +137,7 @@ chronyc tracking
 * `burst 4/4` makes chrony poll its servers right away instead of waiting.
 * `makestep` jumps the clock instead of slowly correcting it.
 
-<img alt="chronyc sources: fw-01 selected, also syncing from Canonical NTP servers" src="img/lab1.1-A/04-chrony-sources-synced.png" />
+> 📷 Screenshot: chronyc sources: fw-01 selected, also syncing from Canonical NTP servers
 
 `^*` on fw-01.lab.local means it's the selected source, and `Reach 377` means the last 8 polls all answered. This also showed UBU-SRV-01 was syncing from five Canonical internet NTP servers too, which doesn't match my design of everything syncing to FW-01.
 
@@ -156,7 +156,7 @@ sudo sha256sum /var/log/auth.log /tmp/auth-copy.log
 sudo sed -i 's/lab11a-skew/innocent/' /tmp/auth-copy.log
 sudo sha256sum /tmp/auth-copy.log
 ```
-<img alt="Append-only blocks overwrite even as root; hashes of auth.log and the copy" src="img/lab1.1-A/05-append-only-and-hashes.png" />
+> 📷 Screenshot: Append-only blocks overwrite even as root; hashes of auth.log and the copy
 
 * `lsattr` shows the `a` flag. Overwriting failed with "Operation not permitted" even as root, and appending worked.
 * The first two hashes didn't match, even though I'd just copied the file. Every `sudo` command writes a line to `auth.log`, so my `sudo sha256sum` changed the live file between the copy and the hash.
