@@ -170,13 +170,61 @@ Wazuh alerted on **Event ID 1102** (audit log cleared) and showed it was cleared
 
 ### Step 6: Retention
 
-(To do: ISM policy to delete `wazuh-alerts-*` indices after 30 days.)
+Logs need to be kept long enough for investigations and audits, but not forever. Disk fills up, and keeping data longer than needed is its own risk. PCI DSS, for example, requires 12 months of audit logs with the last 3 months immediately available. For my lab, 30 days is plenty.
+
+Wazuh writes a new alerts index every day (`wazuh-alerts-4.x-2026.12.19`). In the dashboard under Indexer management → Index Management → State management policies, I created policy `wazuh-alerts-30d` with the JSON editor:
+```json
+{
+  "policy": {
+    "description": "Lab retention: delete wazuh-alerts indices older than 30 days",
+    "default_state": "hot",
+    "states": [
+      {
+        "name": "hot",
+        "actions": [],
+        "transitions": [
+          { "state_name": "delete", "conditions": { "min_index_age": "30d" } }
+        ]
+      },
+      {
+        "name": "delete",
+        "actions": [ { "delete": {} } ],
+        "transitions": []
+      }
+    ],
+    "ism_template": [
+      { "index_patterns": ["wazuh-alerts-*"], "priority": 100 }
+    ]
+  }
+}
+```
+* Every index starts in `hot`. At 30 days old it moves to `delete` and is removed.
+* `ism_template` attaches the policy to new `wazuh-alerts-*` indices automatically. It doesn't touch indices that already exist, so I applied it to those by hand under Index Management → Indices → Actions → Apply policy.
+
+> 📷 Screenshot: Indices list showing "Managed by policy: wazuh-alerts-30d"
 
 ### Cleanup
 
-(To do, update once finished.) Revert UBU-SRV-01, WIN11-01 and SIEM-01 to `clean-baseline`. Then fix two things the baselines have wrong and retake those snapshots:
-* WIN11-01's baseline was from before the DHCP reservation, so it comes back on .160. `ipconfig /release; ipconfig /renew` to get .60.
-* UBU-SRV-01: remove the Canonical NTP pool so FW-01 is the only time source.
+Reverted UBU-SRV-01, WIN11-01 and SIEM-01 to `clean-baseline` to undo the lab changes (syslog forward, `logall`, extra allowed IP, `lab-app.log`, cleared Security log). Then fixed two things the baselines had wrong:
+
+* WIN11-01's baseline was from before the DHCP reservation, so it came back on .160. `ipconfig /release; ipconfig /renew` got it back to .60.
+* UBU-SRV-01 was also syncing to Canonical's NTP pool. The FW-01 line (`server 10.10.10.1 iburst prefer`) is in `/etc/chrony/chrony.conf`, and the pool comes from a separate file, so I moved that file out instead of deleting it:
+```bash
+sudo mv /etc/chrony/sources.d/ubuntu-ntp-pools.sources /root/ubuntu-ntp-pools.sources.bak
+sudo chronyc reload sources
+chronyc sources
+```
+Right after the reload fw-01 showed `^-` (reachable but not selected yet). After a minute it was `^*`.
+
+Then retook the baselines:
+```bash
+virsh snapshot-delete UBU-SRV-01 clean-baseline
+virsh snapshot-create-as UBU-SRV-01 clean-baseline "NTP from FW-01 only"
+virsh snapshot-delete WIN11-01 clean-baseline
+virsh snapshot-create-as WIN11-01 clean-baseline "Reserved IP .60"
+virsh snapshot-delete SIEM-01 clean-baseline
+virsh snapshot-create-as SIEM-01 clean-baseline "30-day alert retention policy"
+```
 
 ## What I found
 
@@ -188,6 +236,7 @@ Wazuh alerted on **Event ID 1102** (audit log cleared) and showed it was cleared
 * Append-only stops casual tampering but not root (`chattr -a`). The real control is the copy off the box.
 * You can't hash a log that's still being written. Hash a closed copy or rotated file at collection time and record it.
 * Clearing a Windows log leaves Event 1102 with the account that did it.
+* Retention has to be enforced, not just written down. An ISM policy only attaches to new indices by itself, so existing ones need it applied by hand.
 
 ## Mapping
 
@@ -203,6 +252,7 @@ Wazuh alerted on **Event ID 1102** (audit log cleared) and showed it was cleared
 * Treat Event 1102 on any host as high priority.
 * Ubuntu's default NTP pool came along with the install. Check defaults against the design instead of assuming.
 * Save notes as I go.
+* After changing time sources, wait for `^*` before taking a snapshot.
 
 ---
 ← [Lab 0: Tighten the ATK firewall rule](Lab0-tighten%20the%20ATK%20FW.md) · [Domain 1 index](README.md)

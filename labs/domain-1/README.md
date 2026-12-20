@@ -35,7 +35,7 @@ The labs are numbered in the order I'm working through them. **Needs** lists any
 
 | Lab | Topic | Needs | Status |
 | --- | --- | --- | --- |
-| 1.1-A | Build a trustworthy logging pipeline: ingestion, integrity, time sync, retention | | ☐ |
+| [1.1-A](Lab1.1-A-logging-pipeline.md) | Build a trustworthy logging pipeline: ingestion, integrity, time sync, retention | | ☑ |
 | 1.1-B | OS hardening, critical files and system processes | | ☐ |
 | 1.1-C | Virtualization, containers, cloud native and APIs | Docker on UBU-SRV-01 | ☐ |
 | 1.1-D | IAM, PAM, authentication/authorization and secrets | DC-01 | ☐ |
