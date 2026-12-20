@@ -170,7 +170,43 @@ Wazuh alerted on **Event ID 1102** (audit log cleared) and showed it was cleared
 
 ### Step 6: Retention
 
-(To do: ISM policy to delete `wazuh-alerts-*` indices after 30 days.)
+Reviewing our setup to make sure retention is long enough for investigations or audits. For example, PCI DSS requires 12 months or audit logs, with at least 3 months available immediately. 
+Logging into the Wazuh dashboard to make a new policy.
+menu → Indexer management → Index Management → State management policies → Create policy → JSON editor
+This policy writes a new alert index ever day, once a log is 30 days old it deletes it.
+```json
+{
+  "policy": {
+    "description": "Lab retention: delete wazuh-alerts indices older than 30 days",
+    "default_state": "hot",
+    "states": [
+      {
+        "name": "hot",
+        "actions": [],
+        "transitions": [
+          { "state_name": "delete", "conditions": { "min_index_age": "30d" } }
+        ]
+      },
+      {
+        "name": "delete",
+        "actions": [ { "delete": {} } ],
+        "transitions": []
+      }
+    ],
+    "ism_template": [
+      { "index_patterns": ["wazuh-alerts-*"], "priority": 100 }
+    ]
+  }
+}
+```
+Once created let's apply this to the indices that already exist. In Index Management -> Indexes. Select all -> actions -> apply policy and applying the one just created. 
+Now navigating into one of the indexes we can confirm it shows the policy it's managed by.
+
+<img width="2326" height="1023" alt="image" src="https://github.com/user-attachments/assets/828e981b-aca1-48ec-8a63-bfb4c0a314e6" />
+
+
+
+
 
 ### Cleanup
 
@@ -195,14 +231,6 @@ Wazuh alerted on **Event ID 1102** (audit log cleared) and showed it was cleared
 * **CySA+ 1.3:** SIEM log analysis, reading raw logs vs parsed fields.
 * **MITRE ATT&CK:** T1070.001 Indicator Removal: Clear Windows Event Logs (Event 1102). T1070.002 Clear Linux or Mac System Logs (what append-only and off-box logging defend against). Test alerts mapped to T1110.001 Password Guessing.
 
-## Lessons learned
-
-* Check which box I'm on before running commands (I ran the Step 2 checks on the SIEM first).
-* Validate configs before restarting (`rsyslogd -N1`, grep `ossec.conf`). A broken `ossec.conf` took the manager down in Part 1.
-* Wait for chrony to reach its source before `makestep`, and check `chronyc sources` for `^*`.
-* Treat Event 1102 on any host as high priority.
-* Ubuntu's default NTP pool came along with the install. Check defaults against the design instead of assuming.
-* Save notes as I go.
 
 ---
 ← [Lab 0: Tighten the ATK firewall rule](Lab0-tighten%20the%20ATK%20FW.md) · [Domain 1 index](README.md)
