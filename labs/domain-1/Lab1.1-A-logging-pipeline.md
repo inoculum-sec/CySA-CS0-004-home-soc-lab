@@ -205,26 +205,6 @@ Now navigating into one of the indexes we can confirm it shows the policy it's m
 <img width="2326" height="1023" alt="image" src="https://github.com/user-attachments/assets/828e981b-aca1-48ec-8a63-bfb4c0a314e6" />
 
 
-
-
-
-### Cleanup
-
-(To do, update once finished.) Revert UBU-SRV-01, WIN11-01 and SIEM-01 to `clean-baseline`. Then fix two things the baselines have wrong and retake those snapshots:
-* WIN11-01's baseline was from before the DHCP reservation, so it comes back on .160. `ipconfig /release; ipconfig /renew` to get .60.
-* UBU-SRV-01: remove the Canonical NTP pool so FW-01 is the only time source.
-
-## What I found
-
-* "Not in the SIEM" can mean the event never arrived **or** it arrived and no rule matched. The archive (`logall`) tells you which.
-* The program name in a log line decides which decoder runs. Anyone who can write to syslog can forge a line that looks like sshd.
-* Collecting the same source by agent and by syslog doubles the alerts.
-* When a source's clock is wrong, Wazuh's `timestamp` still looks right, because it's the SIEM's arrival time. The skew only shows up in `full_log`. If I pulled `auth.log` off the box during an incident and lined it up with another host, its events would be two hours off and an attack chain across both would fall apart.
-* Old BSD syslog timestamps (`Dec 10 22:42:47`, RFC 3164) have no year or time zone. My lab has UBU-SRV-01 logging in UTC, the Wazuh dashboard showing a different zone, and me in Eastern. That's why SOCs standardize on UTC.
-* Append-only stops casual tampering but not root (`chattr -a`). The real control is the copy off the box.
-* You can't hash a log that's still being written. Hash a closed copy or rotated file at collection time and record it.
-* Clearing a Windows log leaves Event 1102 with the account that did it.
-
 ## Mapping
 
 * **CySA+ 1.1:** logging (ingestion, configuration, time synchronization, integrity and security, retention).
