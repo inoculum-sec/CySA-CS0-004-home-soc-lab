@@ -145,10 +145,109 @@ Result: **27%**, 129 passed / 344 failed. Only 3 checks flipped, not the 7 I tar
 
 > 📷 Screenshot: WIN11-01 CIS score after (27%)
 
-Troubleshooting (in progress): my guess is the 3 registry fixes passed and the 4 checks that read the policy through `secedit` (lockout ×3, password length) didn't. Checking what the scanner sees:
+Troubleshooting: going through the targeted checks in the dashboard, 26007 (Reset account lockout counter) was still failing. The most likely cause is the order Windows applied the two values. The reset window can't be longer than the lockout duration, and the Windows 11 default duration is 10 minutes, so a 15 minute window gets rejected if it's applied before the duration changes.
+
+Setting the window again on its own, now that the duration is already 15:
 ```powershell
-net accounts
-secedit /export /cfg $env:TEMP\secpol.cfg
-Select-String -Path $env:TEMP\secpol.cfg -Pattern "MinimumPasswordLength|LockoutBadCount|LockoutDuration|ResetLockoutCount"
+net accounts | Select-String "lockout"
+net accounts /lockoutwindow:15
+net accounts | Select-String "lockout"
+Restart-Service WazuhSvc
 ```
-* `secedit /export` is the exact command the SCA check runs. The values need to read `MinimumPasswordLength = 14`, `LockoutBadCount = 5`, `LockoutDuration = 15`, `ResetLockoutCount = 15`.
+* The "lockout observation window" is what CIS calls "Reset account lockout counter after". It's how long the bad password count lasts before starting over.
+
+After the rescan 26007 shows Passed. Final result for WIN11-01: 131 passed / 342 failed, **27%** (up from 126 / 347).
+
+> 📷 Screenshot: 26007 failed, then WIN11-01 CIS score at 131 passed
+
+The net gain is 5, not 7, so some of the checks I targeted were probably passing already. Check the current state before counting a change as a fix, and re-measure after, because a setting can fail to apply without it being obvious.
+
+Step 2: Linux critical files (UBU-SRV-01)
+To keep access or get root, attackers change a small, predictable set of files. Knowing the normal owner, permissions and contents makes a change easy to spot.
+
+Permissions on the core files:
+```bash
+ls -l /etc/passwd /etc/shadow /etc/group /etc/sudoers /etc/hosts /etc/ssh/sshd_config
+```
+
+| File | Normal | Why it matters |
+|---|---|---|
+| `/etc/passwd` | 644 root:root | Usernames, UIDs and shells. Readable by everyone, no passwords in it |
+| `/etc/shadow` | 640 root:shadow | Password hashes. If others can read it, they can be cracked offline |
+| `/etc/group` | 644 root:root | Group membership, including who is in `sudo` |
+| `/etc/sudoers` | 440 root:root | Who can run what as root. Edited with `visudo`, which checks the syntax |
+| `/etc/hosts` | 644 root:root | Overrides DNS |
+| `/etc/ssh/sshd_config` | 644 root:root (CIS wants 600) | SSH access settings |
+
+Looking for what an attacker would have changed:
+```bash
+awk -F: '$3 == 0 {print $1}' /etc/passwd
+getent group sudo
+sudo grep -rn NOPASSWD /etc/sudoers /etc/sudoers.d/
+grep -v '^#' /etc/hosts | grep -v '^$'
+```
+* `awk` lists every account with UID 0 (root powers). Only `root` should show. A second one is a classic backdoor.
+* `getent group sudo` shows who can use sudo.
+* `NOPASSWD` rules allow sudo without a password, a common privilege escalation plant.
+* A line in `/etc/hosts` pointing a real domain at another IP quietly redirects that traffic.
+
+Persistence locations:
+```bash
+ls -la ~/.ssh/ /etc/cron.d/ /etc/cron.daily/
+sudo ls -la /var/spool/cron/crontabs/
+ls -lt /etc/systemd/system/ | head -15
+tail -5 ~/.bashrc
+```
+* `~/.ssh/authorized_keys`: every key here can log in as me without a password (T1098.004).
+* Cron directories: scheduled jobs (T1053.003).
+* `/etc/systemd/system/`: custom services that can start at boot as root (T1543.002). `-t` puts the newest first.
+* `~/.bashrc`: runs every time I open a shell (T1546.004).
+
+Everything looked normal, so this is my known good baseline for UBU-SRV-01.
+
+> 📷 Screenshot: UBU-SRV-01 critical files, hunt queries and persistence locations
+
+Step 3: Windows critical files and autoruns (WIN11-01)
+Same idea on Windows. Malware has to survive a reboot, so it registers itself somewhere Windows starts things automatically.
+
+Critical files, admin PowerShell:
+```powershell
+Get-Content C:\Windows\System32\drivers\etc\hosts
+Copy-Item C:\Windows\System32\config\SAM C:\Users\Public\
+Get-LocalGroupMember Administrators
+```
+* `hosts` overrides DNS, same as Linux. Every line should start with `#`.
+* `SAM` holds the local password hashes, like `/etc/shadow`. The copy failed with "The process cannot access the file because it is being used by another process", which is expected. Windows keeps it locked while running, even from an admin.
+* Attackers with admin get around the lock by exporting it from the registry or reading a shadow copy (T1003.002). The things to hunt for are `reg save HKLM\SAM` or unexpected `vssadmin` use.
+* `Get-LocalGroupMember` lists who has admin rights.
+
+> 📷 Screenshot: SAM copy blocked
+
+Persistence locations:
+```powershell
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Run
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup" -Force
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object TaskName, TaskPath, State
+Get-CimInstance Win32_Service | Where-Object PathName -notlike '*\Windows\*' | Select-Object Name, StartMode, PathName
+```
+* Run keys start programs at logon (T1547.001). `HKLM` is every user, `HKCU` is only the current one.
+* Startup folders do the same with files. Normally just `desktop.ini`.
+* Scheduled tasks are the Windows version of cron (T1053.005). The filter hides Microsoft's own folder, but attackers can hide tasks in there too.
+* Services run in the background, often as SYSTEM (T1543.003). This lists the ones installed outside `C:\Windows`.
+
+(To do: what I found in each location.)
+
+Autoruns baseline. Autoruns is a free Sysinternals tool that checks all of these places and more at once:
+```powershell
+New-Item -ItemType Directory C:\Tools -Force
+Invoke-WebRequest https://download.sysinternals.com/files/Autoruns.zip -OutFile C:\Tools\Autoruns.zip
+Expand-Archive C:\Tools\Autoruns.zip C:\Tools\Autoruns -Force
+C:\Tools\Autoruns\Autoruns64.exe
+```
+* File → Save as `C:\Tools\autoruns-baseline.arn`. File → Compare against it later highlights anything new.
+* Options → Hide Microsoft Entries leaves what an analyst looks at first.
+
+(To do: confirm the baseline is saved and note the non-Microsoft entries.)
+
+> 📷 Screenshot: Autoruns with Microsoft entries hidden
