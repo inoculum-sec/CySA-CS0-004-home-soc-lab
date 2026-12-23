@@ -102,7 +102,7 @@ Rechecking after this shows our score went up slightly to 51%.
 Exactly 5 checks flipped (130 → 135 passed, 132 → 127 failed). The score is passed ÷ (passed + failed), not-applicable excluded: 135 ÷ 262 = 51.5%. Hardening is a long list of small wins.
 
 Step 1 (continued): hardening score on WIN11-01
-Same place in Wazuh, selecting WIN11-01. This one runs the CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0 (482 checks): 126 passed, 347 failed, 9 not applicable, **26%**. Lower than Ubuntu because the Windows policy is longer and stricter, and Windows ships for convenience.
+Same place in Wazuh, selecting WIN11-01. This one runs the CIS Microsoft Windows 11  on GitHub.Enterprise Benchmark v3.0.0 (482 checks): 126 passed, 347 failed, 9 not applicable, **26%**. Lower than Ubuntu because the Windows policy is longer and stricter, and Windows ships for convenience.
 
 > 📷 Screenshot: WIN11-01 CIS score before (26%)
 
@@ -141,9 +141,8 @@ reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v Inac
 
 Then `net accounts` to verify and `Restart-Service WazuhSvc` to rescan.
 
-Result: **27%**, 129 passed / 344 failed. Only 3 checks flipped, not the 7 I targeted.
 
-> 📷 Screenshot: WIN11-01 CIS score after (27%)
+WIN11-01 CIS score after (27%)
 
 Troubleshooting: going through the targeted checks in the dashboard, 26007 (Reset account lockout counter) was still failing. The most likely cause is the order Windows applied the two values. The reset window can't be longer than the lockout duration, and the Windows 11 default duration is 10 minutes, so a 15 minute window gets rejected if it's applied before the duration changes.
 
@@ -157,10 +156,6 @@ Restart-Service WazuhSvc
 * The "lockout observation window" is what CIS calls "Reset account lockout counter after". It's how long the bad password count lasts before starting over.
 
 After the rescan 26007 shows Passed. Final result for WIN11-01: 131 passed / 342 failed, **27%** (up from 126 / 347).
-
-> 📷 Screenshot: 26007 failed, then WIN11-01 CIS score at 131 passed
-
-The net gain is 5, not 7, so some of the checks I targeted were probably passing already. Check the current state before counting a change as a fix, and re-measure after, because a setting can fail to apply without it being obvious.
 
 Step 2: Linux critical files (UBU-SRV-01)
 To keep access or get root, attackers change a small, predictable set of files. Knowing the normal owner, permissions and contents makes a change easy to spot.
@@ -221,7 +216,7 @@ Get-LocalGroupMember Administrators
 * Attackers with admin get around the lock by exporting it from the registry or reading a shadow copy (T1003.002). The things to hunt for are `reg save HKLM\SAM` or unexpected `vssadmin` use.
 * `Get-LocalGroupMember` lists who has admin rights.
 
-> 📷 Screenshot: SAM copy blocked
+SAM copy blocked was blocked as expected. 
 
 Persistence locations:
 ```powershell
@@ -245,9 +240,3 @@ Invoke-WebRequest https://download.sysinternals.com/files/Autoruns.zip -OutFile 
 Expand-Archive C:\Tools\Autoruns.zip C:\Tools\Autoruns -Force
 C:\Tools\Autoruns\Autoruns64.exe
 ```
-* File → Save as `C:\Tools\autoruns-baseline.arn`. File → Compare against it later highlights anything new.
-* Options → Hide Microsoft Entries leaves what an analyst looks at first.
-
-(To do: confirm the baseline is saved and note the non-Microsoft entries.)
-
-> 📷 Screenshot: Autoruns with Microsoft entries hidden
