@@ -104,7 +104,7 @@ Exactly 5 checks flipped (130 → 135 passed, 132 → 127 failed). The score is 
 Step 1 (continued): hardening score on WIN11-01
 Same place in Wazuh, selecting WIN11-01. This one runs the CIS Microsoft Windows 11  on GitHub.Enterprise Benchmark v3.0.0 (482 checks): 126 passed, 347 failed, 9 not applicable, **26%**. Lower than Ubuntu because the Windows policy is longer and stricter, and Windows ships for convenience.
 
-> 📷 Screenshot: WIN11-01 CIS score before (26%)
+WIN11-01 CIS score before (26%)
 
 5 changes targeting 7 checks, admin PowerShell on WIN11-01:
 
@@ -157,7 +157,7 @@ Restart-Service WazuhSvc
 
 After the rescan 26007 shows Passed. Final result for WIN11-01: 131 passed / 342 failed, **27%** (up from 126 / 347).
 
-Step 2: Linux critical files (UBU-SRV-01)
+### Step 2: Linux critical files (UBU-SRV-01)
 To keep access or get root, attackers change a small, predictable set of files. Knowing the normal owner, permissions and contents makes a change easy to spot.
 
 Permissions on the core files:
@@ -200,9 +200,8 @@ tail -5 ~/.bashrc
 
 Everything looked normal, so this is my known good baseline for UBU-SRV-01.
 
-> 📷 Screenshot: UBU-SRV-01 critical files, hunt queries and persistence locations
 
-Step 3: Windows critical files and autoruns (WIN11-01)
+### Step 3: Windows critical files and autoruns (WIN11-01)
 Same idea on Windows. Malware has to survive a reboot, so it registers itself somewhere Windows starts things automatically.
 
 Critical files, admin PowerShell:
@@ -216,7 +215,7 @@ Get-LocalGroupMember Administrators
 * Attackers with admin get around the lock by exporting it from the registry or reading a shadow copy (T1003.002). The things to hunt for are `reg save HKLM\SAM` or unexpected `vssadmin` use.
 * `Get-LocalGroupMember` lists who has admin rights.
 
-SAM copy blocked was blocked as expected. 
+SAM copy blocked was blocked as expected since the system is using it. 
 
 Persistence locations:
 ```powershell
@@ -231,12 +230,39 @@ Get-CimInstance Win32_Service | Where-Object PathName -notlike '*\Windows\*' | S
 * Scheduled tasks are the Windows version of cron (T1053.005). The filter hides Microsoft's own folder, but attackers can hide tasks in there too.
 * Services run in the background, often as SYSTEM (T1543.003). This lists the ones installed outside `C:\Windows`.
 
-(To do: what I found in each location.)
-
+ 
 Autoruns baseline. Autoruns is a free Sysinternals tool that checks all of these places and more at once:
+
 ```powershell
 New-Item -ItemType Directory C:\Tools -Force
 Invoke-WebRequest https://download.sysinternals.com/files/Autoruns.zip -OutFile C:\Tools\Autoruns.zip
 Expand-Archive C:\Tools\Autoruns.zip C:\Tools\Autoruns -Force
 C:\Tools\Autoruns\Autoruns64.exe
 ```
+This provides many details on all software setup to autorun. This can give us quick insight on any potentally malicious programs.
+![alt text](image.png)
+
+
+### Step 4: Process baselines
+Malicious programs often copies the name of a real process, so we can create baselines to compare against future ones for anything that looks abnormal.
+
+WIN11-01
+```powershell
+$p = Get-CimInstance Win32_Process
+$p | Select-Object Name, ProcessId, ParentProcessId, ExecutablePath, CommandLine | Export-Csv C:\Tools\proc-baseline.csv -NoTypeInformation
+$p | Where-Object Name -in 'wininit.exe','services.exe','lsass.exe','svchost.exe','winlogon.exe','explorer.exe' | Select-Object Name, @{n='Parent';e={($p | Where-Object ProcessId -eq $_.ParentProcessId).Name}} | Group-Object Name, Parent | Select-Object Count, Name
+```
+This captures every running process, saves to a CSV.
+
+Switching to Ubu-SRV-01 to run a baseline of processes parent/child tree, services, listening ports, and then saves them as a .txt file.
+```bash
+ps -eo pid,ppid,user,cmd --forest > ~/proc-baseline.txt
+systemctl list-units --type=service --state=running
+sudo ss -tulpn
+```
+![alt text](image-1.png)
+![alt text](image-2.png)
+
+### Step 5: File integiry monitoring (FIM)
+
+
