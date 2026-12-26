@@ -240,7 +240,7 @@ Expand-Archive C:\Tools\Autoruns.zip C:\Tools\Autoruns -Force
 C:\Tools\Autoruns\Autoruns64.exe
 ```
 This provides many details on all software setup to autorun. This can give us quick insight on any potentally malicious programs.
-![alt text](image.png)
+![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image.png)
 
 
 ### Step 4: Process baselines
@@ -260,8 +260,8 @@ ps -eo pid,ppid,user,cmd --forest > ~/proc-baseline.txt
 systemctl list-units --type=service --state=running
 sudo ss -tulpn
 ```
-![alt text](image-1.png)
-![alt text](image-2.png)
+![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-1.png)
+![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-2.png)
 
 ### Step 5: File integiry monitoring (FIM)
 
