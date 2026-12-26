@@ -28,7 +28,9 @@ sudo sed -i 's/r:Ubuntu 24.04/r:Ubuntu 26.04/' /var/ossec/etc/custom-sca/cis_ubu
 sudo grep -n 'r:Ubuntu' /var/ossec/etc/custom-sca/cis_ubuntu24-04_on26.yml
 ```
 Pointing the agent at it, then restarting:
-```bash
+```bashLecture thumbnail
+0:02 / 7:51
+
 sudo sed -i '0,/<sca>/s##<sca>\n    <policies>\n      <policy>etc/custom-sca/cis_ubuntu24-04_on26.yml</policy>\n    </policies>#' /var/ossec/etc/ossec.conf
 sudo grep -n -A8 '<sca>' /var/ossec/etc/ossec.conf
 sudo systemctl restart wazuh-agent
@@ -262,6 +264,71 @@ sudo ss -tulpn | tee ~/ports-baseline.txt
 ![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-1.png)
 ![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-2.png)
 
-### Step 5: File integiry monitoring (FIM)
+### Step 5: File integrity monitoring (FIM)
+Making a modification to Wazuh so it monitors key files like /etc & /root/.ssh in real time for any files changes based on the hash.
+
+1. Checking to see if the settings are already in place.
+```bash
+sudo grep -n 'realtime="yes"' /var/ossec/etc/ossec.conf
+```
+confirms they are already listed.
+<img width="1812" height="197" alt="image" src="https://github.com/user-attachments/assets/b312a06c-f441-4879-b487-fdf000923260" />
+
+2. Restarting the agent and waiting for it's scan to complete
+```bash
+sudo systemctl restart wazuh-agent
+sudo tail -f /var/ossec/logs/ossec.log
+```
+
+3. Making a change to a watched file by adding a simple comment at the end of /etc/hosts.
+```bash
+echo "# lab11b-fim-test" | sudo tee -a /etc/hosts
+```
+
+4. Reviewing in Wazuh. On the dashboard we can see File Integrity Monitoring.
+Here is shows the alert in real time confirming the hash for /etc/host has been modified.
+<img width="2597" height="169" alt="image" src="https://github.com/user-attachments/assets/ca8a537d-1bd7-46b3-884d-7f7ae709c44f" />
+
+5. Next we can remove the test line from Ubu-SRV-01
+```bash
+sudo sed -i '/^# lab11b-fim-test$/d' /etc/hosts
+sha256sum /etc/hosts
+```
+
+6. Lastly saving new baselines.
+On Ubu-srv-01 checking the current ones.
+```bash
+ls -l ~/*baseline.txt
+```
+<img width="1702" height="206" alt="image" src="https://github.com/user-attachments/assets/822a9df4-6243-41a7-9beb-b6478ac86c9c" />
+
+On WIN11-01
+```powershell
+Get-ChildItem C:\Tools\*baseline*
+```
+<img width="1597" height="226" alt="image" src="https://github.com/user-attachments/assets/1524ee44-a1ea-42b7-b6e9-a08f3fa6573e" />
+
+Shutting down both VM's from my host
+```bash
+virsh shutdown UBU-SRV-01
+virsh shutdown WIN11-01
+virsh list --all
+```
+Replacing the snapshots 
+```bash
+virsh snapshot-delete UBU-SRV-01 clean-baseline
+virsh snapshot-create-as UBU-SRV-01 clean-baseline "Lab 1.1-B: hardened, FIM on, baselines saved"
+virsh snapshot-delete WIN11-01 clean-baseline
+virsh snapshot-create-as WIN11-01 clean-baseline "Lab 1.1-B: hardened, baselines saved"
+```
+
+confirming baseline and restarting devices showing todays date. 
+```bash
+virsh snapshot-list UBU-SRV-01
+virsh snapshot-list WIN11-01
+virsh start UBU-SRV-01
+virsh start WIN11-01
+```
+<img width="569" height="370" alt="image" src="https://github.com/user-attachments/assets/644ceab2-e317-4d0a-8029-e1cc30d1f516" />
 
 
