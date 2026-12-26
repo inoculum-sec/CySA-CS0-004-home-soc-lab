@@ -256,9 +256,8 @@ This captures every running process, saves to a CSV.
 
 Switching to Ubu-SRV-01 to run a baseline of processes parent/child tree, services, listening ports, and then saves them as a .txt file.
 ```bash
-ps -eo pid,ppid,user,cmd --forest > ~/proc-baseline.txt
-systemctl list-units --type=service --state=running
-sudo ss -tulpn
+systemctl list-units --type=service --state=running --no-pager > ~/services-baseline.txt
+sudo ss -tulpn | tee ~/ports-baseline.txt
 ```
 ![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-1.png)
 ![image](https://raw.githubusercontent.com/inoculum-sec/CySA-CS0-004-home-soc-lab/454bc0b742a8fa4b971b7685aaefba7815009dae/labs/domain-1/image-2.png)
