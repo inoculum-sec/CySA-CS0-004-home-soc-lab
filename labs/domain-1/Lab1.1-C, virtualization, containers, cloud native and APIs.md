@@ -79,4 +79,4 @@ sudo docker rm -f web
 So this shows Docker, which should mean anyone in the docker group can perform the previous activity in D without sudo access.
 <img width="874" height="189" alt="image" src="https://github.com/user-attachments/assets/a5b790fe-3ebf-4072-8921-cd91e2df1fa2" />
 
-# Step 3: cloud native and shared responsibility
+# Step 4: calling a security API
