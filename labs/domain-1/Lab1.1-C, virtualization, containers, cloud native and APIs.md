@@ -80,3 +80,35 @@ So this shows Docker, which should mean anyone in the docker group can perform t
 <img width="874" height="189" alt="image" src="https://github.com/user-attachments/assets/a5b790fe-3ebf-4072-8921-cd91e2df1fa2" />
 
 # Step 4: calling a security API
+
+## A. Find the API password, on SIEM-01
+```bash
+sudo grep -A 6 '^hosts' /usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
+```
+This displays the file the dashboard uses to log into the API and contains the password and username in plaintext.
+
+## B. Try without logging in.
+Here are are attempting to login without any API key and it returned error 401, refused. 
+```bash
+curl -sk -o /dev/null -w '%{http_code}\n' https://10.10.10.10:55000/agents
+```
+
+## C. Log in and get a token
+We login with the user name, and then enter the password identified in A, where it grants us a valid token. 
+```bash
+TOKEN=$(curl -sk -u wazuh-wui -X POST 'https://10.10.10.10:55000/security/user/authenticate?raw=true')
+echo "$TOKEN" | cut -c1-3
+```
+
+## D. Use the token
+Login attempt again this time using the token where it works and lists the machines with access to it. 
+```bash
+curl -sk -H "Authorization: Bearer $TOKEN" 'https://10.10.10.10:55000/agents?select=id,name,ip,status&pretty=true'
+```
+
+## E. Look inside the token, then clear it
+Essentially decoding the token to see more details about it. 
+```bash
+echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null; echo
+unset TOKEN
+```
