@@ -28,9 +28,7 @@ sudo sed -i 's/r:Ubuntu 24.04/r:Ubuntu 26.04/' /var/ossec/etc/custom-sca/cis_ubu
 sudo grep -n 'r:Ubuntu' /var/ossec/etc/custom-sca/cis_ubuntu24-04_on26.yml
 ```
 Pointing the agent at it, then restarting:
-```bashLecture thumbnail
-0:02 / 7:51
-
+```bash
 sudo sed -i '0,/<sca>/s##<sca>\n    <policies>\n      <policy>etc/custom-sca/cis_ubuntu24-04_on26.yml</policy>\n    </policies>#' /var/ossec/etc/ossec.conf
 sudo grep -n -A8 '<sca>' /var/ossec/etc/ossec.conf
 sudo systemctl restart wazuh-agent
