@@ -110,3 +110,68 @@ Logging in and reviewing our active agent list confirms this was successful.
 <img width="2573" height="500" alt="image" src="https://github.com/user-attachments/assets/f63d92b1-436d-47e9-ac1a-c2f49df22f36" />
 
 # Step 4: least privilege with separate accounts
+Since joining WIN11-01 to the domain, we'll need to redo some of the hardening we made in a previous lab. 
+
+### A. Set the domain password rules, on DC-01
+This covers the same hardening I previously placed, but now over a domain level. 
+```powershell
+Set-ADDefaultDomainPasswordPolicy -Identity lab.local -MinPasswordLength 14 -LockoutThreshold 5 -LockoutDuration 00:15:00 -LockoutObservationWindow 00:15:00
+Get-ADDefaultDomainPasswordPolicy
+```
+Details confirmed once completed.
+<img width="1535" height="635" alt="image" src="https://github.com/user-attachments/assets/655694cb-fed2-4901-89f4-b69f2fe8b67e" />
+
+
+### B. Create folders for accounts and machines, on DC-01
+```powershell
+New-ADOrganizationalUnit -Name Corp -Path "DC=lab,DC=local"
+New-ADOrganizationalUnit -Name People -Path "OU=Corp,DC=lab,DC=local"
+New-ADOrganizationalUnit -Name Admins -Path "OU=Corp,DC=lab,DC=local"
+New-ADOrganizationalUnit -Name Workstations -Path "OU=Corp,DC=lab,DC=local"
+Get-ADComputer WIN11-01 | Move-ADObject -TargetPath "OU=Workstations,OU=Corp,DC=lab,DC=local"
+```
+
+### C. Create the accounts and the admin group, on DC-01
+```powershell
+New-ADUser -Name aaron -SamAccountName aaron -UserPrincipalName aaron@lab.local -Path "OU=People,OU=Corp,DC=lab,DC=local" -AccountPassword (Read-Host "Password for aaron" -AsSecureString) -Enabled $true
+New-ADUser -Name adm-aaron -SamAccountName adm-aaron -UserPrincipalName adm-aaron@lab.local -Path "OU=Admins,OU=Corp,DC=lab,DC=local" -AccountPassword (Read-Host "Password for adm-aaron" -AsSecureString) -Enabled $true
+New-ADGroup -Name Workstation-Admins -GroupScope Global -Path "OU=Admins,OU=Corp,DC=lab,DC=local"
+Add-ADGroupMember Workstation-Admins adm-aaron
+```
+
+### D. Make that group an admin on workstations only, on DC-01
+A Group Policy Object (GPO) is a set of rules the DC pushes to machines. In the window that opens:
+```powershell
+New-GPO -Name "Workstation Admins" | New-GPLink -Target "OU=Workstations,OU=Corp,DC=lab,DC=local"
+gpmc.msc
+```
+Here we are making a Group Policy Object (GPO) where we can push out a set of rules to the machines on the network. 
+* Expand Forest → Domains → lab.local → Corp → Workstations, right-click Workstation Admins and choose Edit.
+* Go to Computer Configuration → Preferences → Control Panel Settings → Local Users and Groups.
+* Right-click it and choose New → Local Group.
+* Action: Update. Group name: pick Administrators (built-in) from the list.
+* Under Members, click Add, enter LAB\Workstation-Admins, then OK twice.
+
+E. Apply and test, on WIN11-01
+```powershell
+gpupdate /force
+net localgroup Administrators
+net accounts
+```
+When i tried to login my account kept failing. I had to recheck the DC and the changes around the hardening locked my account because it didn't meet the requirements. Updated my password on the DC, enabled and i was able to login. 
+Once i ran the test it returned these details.
+<img width="1330" height="959" alt="image" src="https://github.com/user-attachments/assets/2a1cee13-736e-4317-af06-90174c04abb1" />
+
+
+
+# Step 5: protect the admin accounts
+Now working on settings up automatically change the local admin password, along with additional protection measures to *adm-aaron* 
+Next i'll setup *LAPS* to give each PC its own random password to store in AD instead of giving a local admin password on every PC.
+
+### A. Prepare AD, on DC-01.
+```powershell
+Update-LapsADSchema -Confirm:$false
+Set-LapsADComputerSelfPermission -Identity "OU=Workstations,OU=Corp,DC=lab,DC=local"
+```
+
+### B. Turn on LAPS, on DC-01
