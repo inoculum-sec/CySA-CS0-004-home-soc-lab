@@ -21,7 +21,7 @@ netsh interface ipv4 set dnsservers name="Ethernet" static 10.10.10.1 primary
 Start-Service w32time
 w32tm /config /manualpeerlist:"10.10.10.1,0x8" /syncfromflags:manual /update
 w32tm /resync
-Rename-Computer -NewName DC-01 -Restart
+Rename-Computer -NewName DC-01 -Restartamongest
 ```
 
 ### E. Check it after the restart, on DC-01.
@@ -152,7 +152,7 @@ Here we are making a Group Policy Object (GPO) where we can push out a set of ru
 * Action: Update. Group name: pick Administrators (built-in) from the list.
 * Under Members, click Add, enter LAB\Workstation-Admins, then OK twice.
 
-E. Apply and test, on WIN11-01
+### E. Apply and test, on WIN11-01
 ```powershell
 gpupdate /force
 net localgroup Administrators
@@ -166,7 +166,7 @@ Once i ran the test it returned these details.
 
 # Step 5: protect the admin accounts
 Now working on settings up automatically change the local admin password, along with additional protection measures to *adm-aaron* 
-Next i'll setup *LAPS* to give each PC its own random password to store in AD instead of giving a local admin password on every PC.
+Next I'll setup *LAPS* to give each PC its own random password to store in AD instead of giving a local admin password on every PC.
 
 ### A. Prepare AD, on DC-01.
 ```powershell
@@ -175,3 +175,33 @@ Set-LapsADComputerSelfPermission -Identity "OU=Workstations,OU=Corp,DC=lab,DC=lo
 ```
 
 ### B. Turn on LAPS, on DC-01
+* Open Server Manager → Tools → Group Policy Management.
+* Expand Forest → Domains → lab.local → Corp. Right-click Workstations and choose Create a GPO in this domain, and Link it here. Name it LAPS.
+* Right-click the new LAPS policy and choose Edit.
+* Go to Computer Configuration → Policies → Administrative Templates → System → LAPS.
+* Open Configure password backup directory, choose Enabled, set it to Active Directory and save.
+
+### C. Restart WIN11-01 from its Start menu. It picks up the new policy as it starts which could take a few moments.
+
+Once that's completed, I'm switching back to look at DC-01
+### D. See the password, on DC-01
+* Open Server Manager → Tools → Active Directory Users and Computers.
+* Go to lab.local → Corp → Workstations, and double-click WIN11-01.
+* Open the LAPS tab and click Show password.
+* I can see the password here, and it's expiration date where i cna also choose to cause it to expire now where it will automatically generate a new one if i restart W11-01 again.
+<img width="1112" height="931" alt="image" src="https://github.com/user-attachments/assets/66d159ef-ab0f-4812-9738-ff176bf03866" />
+
+### E. Protect adm-aaron account on DC-01
+Under the same window for Active Directory user's and groups we'll user to the users folder, select *Protected Users* and under members I added the *adm-aaron* account. 
+That built in group blocks NTLM used in credential theft like pass-the-hash attacks. Additionally, it changes the 
+
+### F. See the shorter ticket, on WIN11-01
+Restarted WIN11 again, and opened up Powershell as admin using LAB\adm-aaron
+```powershell
+klist tgt
+```
+<img width="1612" height="431" alt="image" src="https://github.com/user-attachments/assets/a8774535-9767-4ad1-88e7-82e0d46ee934" />
+Here it confirms Protected users is working. Tickets as expiring after 4 hours instead of 10. It also displays a strong encryption method using AES-256. 
+
+
+# Step 6: see authentication and authorization in the logs
