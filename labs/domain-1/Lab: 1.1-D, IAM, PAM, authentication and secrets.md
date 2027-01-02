@@ -205,3 +205,49 @@ Here it confirms Protected users is working. Tickets as expiring after 4 hours i
 
 
 # Step 6: see authentication and authorization in the logs
+
+### A. Turn on the right logging, on DC-01
+On the DC,
+* Open Server Manager → Tools → Group Policy Management.
+* Right-click Domain Controllers and choose Create a GPO in this domain, and Link it here. Name it DC Auditing, then right-click it and choose Edit.
+* Go to Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies.
+* Turn on Success and Failure for these three:
+* Account Logon → Audit Kerberos Authentication Service
+* Account Logon → Audit Kerberos Service Ticket Operations
+* Object Access → Audit File Share
+* Restart DC-01 so it applies, and wait for it to come back.
+  And here is where these are now enabled.
+  <img width="1059" height="71" alt="image" src="https://github.com/user-attachments/assets/978e146c-3cca-496c-854d-4abbf1f1b456" />
+  <img width="1064" height="120" alt="image" src="https://github.com/user-attachments/assets/15ab4083-0547-4dd8-b21e-3aea2af2f306" />
+
+### B. Create the events, on WIN11-01
+Now Logging into WIN11-01 with the intention of creating some logs that will show in DC-01
+Intentionally failing my login for LAB\aaron, then successfully signing in. From there going into file explorer looking up share file *\\DC-01\SYSVOL* which works.
+Then trying *\\DC-01\SYSVOL\C$* which is refused due to it being a hidden admin folder. Then switching back over to DC-01 to review the event logs for this activity
+Event	Meaning	Look for
+* 4771	Wrong password	Failure code 0x18
+* 4768	Login accepted, main ticket (TGT) issued	Account aaron
+* 4769	Ticket issued for one service	Service name DC-01$
+* 5140	A file share was opened or refused	Success for SYSVOL, Audit Failure for C$
+  
+Confirms the logs are being picked up and our activity is being audited.
+<img width="1601" height="769" alt="image" src="https://github.com/user-attachments/assets/c8dc0256-990f-4f48-a282-4e56064febeb" />
+
+### D. Find the sign-ins in Wazuh
+Accessing the dashboard and reviewing Events I am going to filter on what i'm looking for.
+```bash
+agent.name:"win11-01" and data.win.system.eventID:(4624 or 4625) and data.win.eventdata.targetUserName:aaron
+```
+
+Once I narrow the search and get the filter right we can see the data that was picked up.
+<img width="3027" height="540" alt="image" src="https://github.com/user-attachments/assets/6d90a45d-9dee-4edd-9e75-cb1d5587e3ac" />
+
+
+# Step 7: require MFA for SSH
+Now I'm going to update UBU-SRV-01 for sign in to require SSH key & a code from my phone using MFA.
+
+### A. Create a key, on WIN11-01.
+Opening up powershell, and running the below command to generate a SSH key.
+```powershell
+ssh-keygen -t ed25519
+```
